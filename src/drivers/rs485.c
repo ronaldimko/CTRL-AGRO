@@ -1,0 +1,3 @@
+#include "drivers/rs485.h"
+HAL_StatusTypeDef rs485_init(rs485_bus_t *b) { if(!b||!b->uart)return HAL_ERROR; if(b->de_port)HAL_GPIO_WritePin(b->de_port,b->de_pin,GPIO_PIN_RESET); return HAL_OK; }
+HAL_StatusTypeDef rs485_transmit(rs485_bus_t *b,const uint8_t *d,size_t n) { if(!b||!b->uart||!d||n==0U||n>65535U)return HAL_ERROR; if(b->de_port)HAL_GPIO_WritePin(b->de_port,b->de_pin,GPIO_PIN_SET); HAL_StatusTypeDef s=HAL_UART_Transmit(b->uart,(uint8_t*)d,(uint16_t)n,b->tx_timeout_ms); if(b->de_port){while(__HAL_UART_GET_FLAG(b->uart,UART_FLAG_TC)==RESET){} HAL_GPIO_WritePin(b->de_port,b->de_pin,GPIO_PIN_RESET);} return s; }
